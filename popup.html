@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>倒数日</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部标题栏 -->
+    <div class="header">
+      <h1 class="title">
+        <span class="title-icon">📅</span>
+        倒数日
+      </h1>
+      <div class="header-actions">
+        <!-- 全局通知总开关 -->
+        <button class="btn-notify-global" id="btnNotifyGlobal" title="全局通知：开启中">
+          <!-- 铃铛（开启状态） -->
+          <svg class="icon-bell" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <!-- 静音斜杠（关闭状态） -->
+          <svg class="icon-bell-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            <path d="M18.63 13A17.9 17.9 0 0 1 18 8"/>
+            <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/>
+            <path d="M18 8a6 6 0 0 0-9.33-5"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+        <button class="btn-add" id="btnAdd" title="添加新事件">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 事件列表 -->
+    <div class="event-list" id="eventList">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🗓️</div>
+        <p>还没有倒数日事件</p>
+        <p class="empty-sub">点击右上角 + 添加第一个吧</p>
+      </div>
+    </div>
+
+    <!-- 今日日期 -->
+    <div class="footer">
+      <span id="todayDate"></span>
+    </div>
+  </div>
+
+  <!-- ===== 添加/编辑弹窗 ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">添加事件</h2>
+        <button class="btn-close" id="btnClose">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 基本信息 -->
+        <div class="form-group">
+          <label for="eventName">事件名称</label>
+          <input type="text" id="eventName" placeholder="如：高考、生日、纪念日…" maxlength="20" />
+        </div>
+
+        <!-- 日期 + 时间 并排 -->
+        <div class="form-row">
+          <div class="form-group flex1">
+            <label for="eventDate">目标日期</label>
+            <input type="date" id="eventDate" />
+          </div>
+          <div class="form-group w120">
+            <label for="eventTime">提醒时间</label>
+            <input type="time" id="eventTime" value="09:00" />
+          </div>
+        </div>
+
+        <!-- 颜色 -->
+        <div class="form-group">
+          <label>颜色</label>
+          <div class="color-picker" id="colorPicker">
+            <div class="color-option selected" data-color="#FF6B6B"></div>
+            <div class="color-option" data-color="#FF9F43"></div>
+            <div class="color-option" data-color="#FECA57"></div>
+            <div class="color-option" data-color="#48DBFB"></div>
+            <div class="color-option" data-color="#1DD1A1"></div>
+            <div class="color-option" data-color="#54A0FF"></div>
+            <div class="color-option" data-color="#A29BFE"></div>
+            <div class="color-option" data-color="#FD79A8"></div>
+          </div>
+        </div>
+
+        <!-- 图标 -->
+        <div class="form-group">
+          <label>图标</label>
+          <div class="emoji-picker" id="emojiPicker">
+            <span class="emoji-option selected" data-emoji="🎯">🎯</span>
+            <span class="emoji-option" data-emoji="🎂">🎂</span>
+            <span class="emoji-option" data-emoji="💍">💍</span>
+            <span class="emoji-option" data-emoji="✈️">✈️</span>
+            <span class="emoji-option" data-emoji="🎓">🎓</span>
+            <span class="emoji-option" data-emoji="💼">💼</span>
+            <span class="emoji-option" data-emoji="🏆">🏆</span>
+            <span class="emoji-option" data-emoji="❤️">❤️</span>
+            <span class="emoji-option" data-emoji="🏖️">🏖️</span>
+            <span class="emoji-option" data-emoji="🎵">🎵</span>
+            <span class="emoji-option" data-emoji="🌸">🌸</span>
+            <span class="emoji-option" data-emoji="⭐">⭐</span>
+          </div>
+        </div>
+
+        <!-- 通知开关 -->
+        <div class="form-group">
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-label">开启提醒</span>
+              <span class="toggle-desc">到期时发送桌面通知</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="notifyEnabled" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 重复选项（仅通知开启时显示） -->
+        <div class="form-group" id="repeatGroup">
+          <label>重复周期</label>
+          <div class="repeat-options" id="repeatOptions">
+            <button class="repeat-btn selected" data-repeat="none">不重复</button>
+            <button class="repeat-btn" data-repeat="daily">每天</button>
+            <button class="repeat-btn" data-repeat="weekly">每周</button>
+            <button class="repeat-btn" data-repeat="monthly">每月</button>
+            <button class="repeat-btn" data-repeat="yearly">每年</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" id="btnCancel">取消</button>
+        <button class="btn-save" id="btnSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 删除确认弹窗 ===== -->
+  <div class="modal-overlay" id="deleteOverlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>删除事件</h2>
+      </div>
+      <div class="modal-body">
+        <p>确定要删除「<span id="deleteEventName"></span>」吗？</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="btnDeleteCancel">取消</button>
+        <button class="btn-delete" id="btnDeleteConfirm">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- chrome API polyfill（外部文件，符合 CSP 要求） -->
+  <script src="chrome-polyfill.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

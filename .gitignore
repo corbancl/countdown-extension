@@ -1,0 +1,16 @@
+# 预览服务（开发用）
+server.js
+preview.html
+demo.html
+gen_icons.py
+chrome-polyfill.js
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
